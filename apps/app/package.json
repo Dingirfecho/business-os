@@ -1,0 +1,25 @@
+{
+  "name": "mas-alumnos-app",
+  "private": true,
+  "version": "1.0.0",
+  "description": "Apps de iPhone y Android del asistente para profes (Capacitor, envuelve la carpeta app/).",
+  "scripts": {
+    "build": "node build-www.mjs",
+    "sync": "node build-www.mjs && cap sync",
+    "assets": "node make-assets.cjs",
+    "ios": "node build-www.mjs && cap sync ios && cap open ios",
+    "android": "node build-www.mjs && cap sync android && cap open android"
+  },
+  "dependencies": {
+    "@capacitor/android": "^9.2.1",
+    "@capacitor/app": "^9.0.3",
+    "@capacitor/core": "^9.2.1",
+    "@capacitor/ios": "^9.2.1",
+    "@capacitor/preferences": "^9.0.3",
+    "@capacitor/splash-screen": "^9.0.3",
+    "@capacitor/clipboard": "^9.0.0"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "^9.2.1"
+  }
+}

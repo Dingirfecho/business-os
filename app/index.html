@@ -6,7 +6,7 @@
 <title>Tu asistente para tener alumnos</title>
 <meta name="robots" content="noindex, nofollow">
 <meta name="referrer" content="no-referrer">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src https://fedeandino.app.n8n.cloud; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'unsafe-inline'; font-src 'self'; img-src 'self' data:; connect-src https://fedeandino.app.n8n.cloud; base-uri 'none'; form-action 'none'">
 <meta name="theme-color" content="#1C1C1E">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -14,14 +14,17 @@
 <meta name="apple-mobile-web-app-title" content="Asistente">
 <link rel="icon" href="icon.png">
 <link rel="apple-touch-icon" href="icon.png">
-<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@500&display=swap" rel="stylesheet">
 <style>
+@font-face{font-family:"Playfair Display";font-weight:500;font-display:swap;src:url(playfair.woff2) format("woff2")}
 :root{--bg:#1C1C1E;--lift:#26262A;--card:#2B2B30;--gold:#C9A96E;--gold-bright:#E3C893;--ivory:#F4F1EA;--dim:rgba(244,241,234,.72);--line:rgba(201,169,110,.25)}
 *{margin:0;padding:0;box-sizing:border-box}
 [hidden]{display:none!important}
 html,body{height:100%}
 body{background:var(--bg);color:var(--ivory);font:17px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;height:100dvh;display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr);overflow:hidden}
-button,textarea{font:inherit;color:inherit}
+button,textarea,input,select{font:inherit;color:inherit}
+a{color:var(--gold-bright)}
+select{background:var(--lift);border:1px solid var(--line);border-radius:999px;padding:8px 12px;min-height:44px;max-width:100%}
+option{color:#1C1C1E;background:#fff}
 button{cursor:pointer;background:none;border:1px solid var(--line);border-radius:999px;padding:8px 14px;min-height:44px}
 button:hover{border-color:var(--gold)}
 button:disabled{opacity:.45;cursor:default}
@@ -30,7 +33,7 @@ h1,h2{font-family:"Playfair Display",Georgia,serif;font-weight:500;line-height:1
 header{display:flex;align-items:center;gap:8px;padding:calc(8px + env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) 8px max(16px,env(safe-area-inset-left));border-bottom:1px solid var(--line)}
 header h1{font-size:20px;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 main{display:grid;grid-template-columns:minmax(0,1fr);min-height:0;position:relative}
-#chat{display:grid;grid-template-rows:minmax(0,1fr) auto;min-height:0;min-width:0}
+#chat{display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr) auto;min-height:0;min-width:0}
 #lista{overflow-y:auto;overscroll-behavior:contain;padding:20px 16px}
 #lista>*{max-width:680px;margin:0 auto 14px}
 .m{display:flex;flex-direction:column;gap:10px;overflow-wrap:anywhere}
@@ -47,6 +50,8 @@ main{display:grid;grid-template-columns:minmax(0,1fr);min-height:0;position:rela
 .pensando{color:var(--dim)}
 .pensando::after{content:"…";display:inline-block;animation:p 1.2s infinite}
 @keyframes p{50%{opacity:.2}}
+button.leve{border:0;padding:4px 0;min-height:36px;color:var(--dim);font-size:14px;align-self:flex-start}
+button.leve:hover{color:var(--ivory);text-decoration:underline}
 @media (prefers-reduced-motion:reduce){.pensando::after{animation:none}}
 form{border-top:1px solid var(--line);padding:10px max(12px,env(safe-area-inset-right)) calc(8px + env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left))}
 .fila{max-width:680px;margin:0 auto;display:flex;gap:8px;align-items:flex-end}
@@ -61,8 +66,16 @@ form small{display:block;max-width:680px;margin:6px auto 0;color:var(--dim);font
 #panel li span{display:block;color:var(--dim);font-size:15px}
 #panel p{color:var(--dim)}#panel p b{color:var(--ivory);font-weight:600;display:block}
 #panel section button{margin-top:12px}
-#puerta{grid-row:1/-1;align-self:center;justify-self:center;max-width:460px;padding:28px;text-align:center}
-#puerta h1{font-size:30px;margin-bottom:14px}#puerta p{color:var(--dim);margin-bottom:12px}
+#puerta{grid-row:1/-1;overflow-y:auto;padding:calc(20px + env(safe-area-inset-top)) max(24px,env(safe-area-inset-right)) calc(20px + env(safe-area-inset-bottom)) max(24px,env(safe-area-inset-left));display:flex}
+#puerta>div{margin:auto;width:100%;max-width:440px;display:flex;flex-direction:column;gap:14px}
+#puerta img{width:72px;height:72px;border-radius:17px}
+#puerta h1{font-size:30px}#puerta p{color:var(--dim)}
+#puerta input{width:100%;background:var(--lift);border:1px solid var(--line);border-radius:14px;padding:12px 16px;min-height:50px}
+#puerta input::placeholder{color:var(--dim)}
+#puerta .oro{min-height:50px}
+#puerta select{align-self:flex-start}
+#panel .peligro{border-color:#E08A7B;color:#F2B5A9}
+#panel .datos{display:flex;flex-direction:column;align-items:flex-start;gap:4px}
 @media (min-width:900px){main{grid-template-columns:minmax(0,1fr) 330px}#panel{display:block;position:static;border-left:1px solid var(--line)}#verPanel{display:none}}
 </style>
 </head>
@@ -70,7 +83,6 @@ form small{display:block;max-width:680px;margin:6px auto 0;color:var(--dim);font
 <header hidden>
   <h1 id="titulo"></h1>
   <button id="verPanel" type="button" aria-expanded="false" aria-controls="panel"></button>
-  <button id="idioma" type="button"></button>
 </header>
 <main hidden>
   <div id="chat">
@@ -82,42 +94,20 @@ form small{display:block;max-width:680px;margin:6px auto 0;color:var(--dim);font
   </div>
   <aside id="panel"></aside>
 </main>
-<div id="puerta"><h1 id="pt"></h1><p id="pp"></p><button id="reintentar" type="button" hidden></button></div>
+<div id="puerta"><div id="pc"></div></div>
 <noscript>Esta página necesita JavaScript. / This page needs JavaScript.</noscript>
+<script src="textos.js"></script>
 <script>
 const URL_API = 'https://fedeandino.app.n8n.cloud/webhook/asistente-profes';
 const BOT = 'meditationosbot'; // usuario del bot de Telegram, sin @. Vacío: no se muestra el botón.
-const TXT = {
- es:{titulo:'Tu asistente',hoy:'Mi lista',volver:'Volver al chat',otro:'EN',otroLabel:'Switch to English',ph:'Escribí acá…',enviar:'Enviar',
-  nota:'Es una inteligencia artificial y se puede equivocar. No manda mensajes por vos.',
-  hola:n=>`Hola ${n}. Te ayudo a conseguir alumnos de meditación o de yoga: a quién escribirle, qué decirle, cuánto cobrar y qué hacer cada día. Contame qué enseñás y a quién te gustaría enseñarle, o empezá por acá:`,
-  ideas:['¿Por dónde empiezo?','Escribime un mensaje para invitar a alguien','Ayudame a poner el precio','Doy yoga y quiero más alumnos'],
-  copiar:'Copiar',copiado:'Copiado',wa:'Abrir en WhatsApp',pensando:'Pensando',
-  error:'No se pudo enviar. Revisá la conexión y probá de nuevo: tu mensaje quedó escrito abajo.',
-  tarea:d=>`Tu tarea, día ${d} de 30`,hecho:'Ya hiciste una tarea hoy. Esta es la próxima.',empezar:'Hacerla con el asistente',pedir:t=>`Hagamos la tarea del plan: ${t}`,
-  toca:'Hoy te toca escribirles',escribir:n=>`Ayudame a escribirle a ${n}`,gente:'Tu gente',nadie:'Todavía no hay nadie. Contale al asistente a quién conocés y lo anota acá.',curso:'Tu curso',
-  lugares:'lugares',empieza:'empieza el',tg:'Seguir en Telegram',tgOk:'Ya lo tenés conectado en Telegram.',
-  etapas:{curioso:'Curioso',conversando:'Conversando',anotado:'Dijo que sí, falta el pago',activo:'Alumno',exalumno:'Exalumno',silencio:'Sin respuesta'},
-  sinT:'Necesitás tu link personal',sinP:'Esta página se abre con el link de invitación que te mandamos. Si lo tenés, abrilo de nuevo completo desde el mensaje.',
-  malT:'Ese link no funciona',malP:'Puede estar incompleto o dado de baja. Abrilo de nuevo desde el mensaje de invitación, o pedí uno nuevo.',
-  redT:'No hay conexión con el asistente',redP:'Tu link está bien. Probá de nuevo en un momento.',otra:'Probar de nuevo',cargando:'Abriendo'},
- en:{titulo:'Your assistant',hoy:'My list',volver:'Back to chat',otro:'ES',otroLabel:'Cambiar a español',ph:'Write here…',enviar:'Send',
-  nota:'This is an AI and it can be wrong. It never sends messages for you.',
-  hola:n=>`Hi ${n}. I help you find meditation or yoga students: who to write to, what to say, what to charge and what to do each day. Tell me what you teach and who you would like to teach, or start here:`,
-  ideas:['Where do I start?','Write a message to invite someone','Help me set my price','I teach yoga and want more students'],
-  copiar:'Copy',copiado:'Copied',wa:'Open in WhatsApp',pensando:'Thinking',
-  error:'It could not be sent. Check your connection and try again: your message is still in the box below.',
-  tarea:d=>`Your task, day ${d} of 30`,hecho:'You already finished a task today. This is the next one.',empezar:'Do it with the assistant',pedir:t=>`Let's do the plan task: ${t}`,
-  toca:'Write to them today',escribir:n=>`Help me write to ${n}`,gente:'Your people',nadie:'Nobody here yet. Tell the assistant who you know and they will appear here.',curso:'Your course',
-  lugares:'places',empieza:'starts',tg:'Continue in Telegram',tgOk:'Connected to Telegram.',
-  etapas:{curioso:'Curious',conversando:'In conversation',anotado:'Said yes, not paid',activo:'Student',exalumno:'Former student',silencio:'No answer'},
-  sinT:'You need your personal link',sinP:'This page opens with the invitation link we sent you. If you have it, open it again in full from the message.',
-  malT:'That link does not work',malP:'It may be incomplete or no longer active. Open it again from the invitation message, or ask for a new one.',
-  redT:'Cannot reach the assistant',redP:'Your link is fine. Try again in a moment.',otra:'Try again',cargando:'Opening'}
-};
+const PRIVACIDAD = 'https://os.fedeandino.com/app/privacidad.html';
 const $ = id => document.getElementById(id);
-const guardado = { leer(){ try { return localStorage.getItem('os_codigo') } catch { return null } }, poner(v){ try { localStorage.setItem('os_codigo', v) } catch {} } };
-let codigo = '', L = TXT[(navigator.language||'es').startsWith('es') ? 'es' : 'en'], panel = null, ocupado = false;
+const guardado = {
+  leer(k){ try { return localStorage.getItem(k) } catch { return null } },
+  poner(k, v){ try { v == null ? localStorage.removeItem(k) : localStorage.setItem(k, v) } catch {} self.NATIVA?.copiar() }
+};
+const pon = (t, v) => t.replace('%s', () => v);
+let codigo = '', lengua = guardado.leer('os_idioma') || (navigator.language || 'es').slice(0, 2), L = TXT[lengua] || (lengua = 'es', TXT.es), panel = null, ocupado = false;
 
 function el(tag, texto, clase){ const e = document.createElement(tag); if (texto != null) e.textContent = texto; if (clase) e.className = clase; return e }
 function boton(texto, fn, clase){ const b = el('button', texto, clase); b.type = 'button'; b.onclick = fn; return b }
@@ -126,18 +116,36 @@ async function llamar(accion, texto = ''){
   if (!r.ok) throw new Error(r.status);
   return r.json();
 }
-function puerta(cual){
+function llenarIdiomas(sel, actual, fn){
+  sel.textContent = ''; sel.setAttribute('aria-label', L.idioma);
+  for (const k in TXT) sel.append(new Option(TXT[k].lengua, k, k === actual, k === actual));
+  sel.onchange = () => fn(sel.value);
+}
+function sacarCodigo(t){ return (t.trim().match(/(?:^|[#=\s])([0-9a-f]{64})$/i)?.[1] || '').toLowerCase() }
+// Todo lo que se ve antes del chat: entrar con el link, aceptar, esperar o reintentar.
+function puerta(cual, aviso){
   document.querySelector('header').hidden = document.querySelector('main').hidden = true;
-  $('puerta').hidden = false;
-  $('pt').textContent = cual === 'cargando' ? L.cargando + '…' : L[cual + 'T'];
-  $('pp').textContent = cual === 'cargando' ? '' : L[cual + 'P'];
-  $('reintentar').hidden = cual !== 'red'; $('reintentar').textContent = L.otra;
+  $('puerta').hidden = false; document.documentElement.lang = lengua;
+  const C = $('pc'); C.textContent = '';
+  if (cual === 'cargando') return C.append(el('p', L.cargando + '…'));
+  const logo = el('img'); logo.src = 'icon.png'; logo.alt = '';
+  C.append(logo, el('h1', L[cual + 'T']));
+  if (aviso) C.append(el('p', aviso));
+  [].concat(L[cual + 'P']).forEach(t => C.append(el('p', t)));
+  if (cual === 'red') return C.append(boton(L.otra, abrir, 'oro'));
+  const priv = el('a', L.priv); priv.href = `${PRIVACIDAD}#${lengua}`; priv.target = '_blank'; priv.rel = 'noopener';
+  if (cual === 'ok') return C.append(boton(L.okB, () => { guardado.poner('os_acepto', '1'); entrar() }, 'oro'), priv);
+  const i = el('input'); i.type = 'text'; i.placeholder = L.pegar; i.setAttribute('aria-label', L.pegar); i.autocomplete = 'off'; i.autocapitalize = 'off'; i.spellcheck = false;
+  const ir = () => { if (!i.value.trim()) return i.focus(); codigo = sacarCodigo(i.value); codigo ? abrir() : puerta('mal') };
+  i.onkeydown = e => { if (e.key === 'Enter') ir() };
+  const sel = el('select'); llenarIdiomas(sel, lengua, v => { lengua = v; L = TXT[v]; guardado.poner('os_idioma', v); puerta(cual) });
+  C.append(i, boton(L.entrar, ir, 'oro'), priv, sel);
 }
 function tarjeta(texto){
   const c = el('div', null, 'copiar'), fila = el('div');
   c.append(el('p', texto));
   const b = boton(L.copiar, async () => {
-    try { await navigator.clipboard.writeText(texto); b.textContent = L.copiado; setTimeout(() => b.textContent = L.copiar, 1800) }
+    try { await (self.NATIVA ? NATIVA.copiarTexto(texto) : navigator.clipboard.writeText(texto)); b.textContent = L.copiado; setTimeout(() => b.textContent = L.copiar, 1800) }
     catch { const r = document.createRange(); r.selectNodeContents(c.firstChild); const s = getSelection(); s.removeAllRanges(); s.addRange(r) }
   }, 'oro');
   fila.append(b, boton(L.wa, () => window.open('https://wa.me/?text=' + encodeURIComponent(texto), '_blank', 'noopener')));
@@ -150,6 +158,7 @@ function mensaje(rol, texto){
     // Los mensajes para mandar vienen entre dos líneas "---". Si falta la segunda, se muestra como texto común.
     const partes = texto.split(/^\s*-{3,}\s*$/m), pares = partes.length % 2 === 1;
     partes.forEach((p, i) => { p = p.trim(); if (p) m.append(pares && i % 2 === 1 ? tarjeta(p) : el('p', p)) });
+    if (rol === 'asistente') { const b = boton(L.reportar, async () => { b.disabled = true; try { if ((await llamar('reportar', texto.slice(0, 4900))).ok) b.textContent = L.reportado; else b.disabled = false } catch { b.disabled = false } }, 'leve'); m.append(b) }
   }
   $('lista').append(m); return m;
 }
@@ -164,27 +173,38 @@ function pintarPanel(){
   const pedir = t => { abrirPanel(false); mandar(t) };
   P.textContent = '';
   const ta = el('p'); ta.append(el('b', panel.tarea.titulo), panel.tarea.tiempo + (panel.hecho_hoy ? '. ' + L.hecho : ''));
-  s(L.tarea(panel.dia), ta, boton(L.empezar, () => pedir(L.pedir(panel.tarea.titulo)), 'oro'));
+  s(pon(L.tarea, panel.dia), ta, boton(L.empezar, () => pedir(pon(L.pedir, panel.tarea.titulo)), 'oro'));
   const lista = (g, hoy) => { const u = el('ul'); g.forEach(c => { const li = el('li', c.nombre);
     const d = [L.etapas[c.etapa], c.paso, !hoy && c.fecha && fecha(c.fecha)].filter(Boolean).join(' · '); li.append(el('span', d));
-    if (hoy) li.append(boton(L.escribir(c.nombre), () => pedir(L.escribir(c.nombre)))); u.append(li) }); return u };
+    if (hoy) li.append(boton(pon(L.escribir, c.nombre), () => pedir(pon(L.escribir, c.nombre)))); u.append(li) }); return u };
   const toca = panel.contactos.filter(c => c.toca);
   if (toca.length) s(L.toca, lista(toca, true));
   s(L.gente, panel.contactos.length ? lista(panel.contactos) : el('p', L.nadie));
   const c = panel.curso || {};
   if (c.nombre || c.precio) { const p = el('p'); p.append(el('b', c.nombre || ''), [c.precio && `${c.moneda || ''} ${Number(c.precio).toLocaleString(document.documentElement.lang)}`.trim(), c.lugares && `${c.lugares} ${L.lugares}`, c.inicio && `${L.empieza} ${fecha(c.inicio)}`].filter(Boolean).join(' · ')); s(L.curso, p) }
   if (BOT) s('Telegram', panel.telegram ? el('p', L.tgOk) : boton(L.tg, () => window.open(`https://t.me/${BOT}?start=${codigo}`, '_blank', 'noopener')));
+  const sel = el('select'); sel.id = 'idioma'; sel.disabled = ocupado; llenarIdiomas(sel, lengua, cambiarIdioma); s(L.idioma, sel);
+  const d = el('div', null, 'datos'), priv = el('a', L.priv); priv.href = `${PRIVACIDAD}#${lengua}`; priv.target = '_blank'; priv.rel = 'noopener';
+  d.append(priv, boton(L.salir, () => salir()), boton(L.borrar, () => {
+    const p = el('p', L.borrarP), si = boton(L.borrarSi, async () => { si.disabled = true; try { if ((await llamar('borrar')).ok) return salir(L.borrado) } catch {} si.disabled = false; p.textContent = L.redT }, 'peligro');
+    d.replaceChildren(p, si, boton(L.no, pintarPanel)); si.scrollIntoView({ block:'nearest' });
+  }, 'peligro'));
+  s(L.datos, d);
 }
-function fecha(f){ const d = new Date(f + 'T12:00:00'); return isNaN(d) ? f : d.toLocaleDateString(document.documentElement.lang === 'es' ? 'es-AR' : 'en-GB', { day:'numeric', month:'short' }) }
+function salir(aviso){
+  guardado.poner('os_codigo', null); guardado.poner('os_acepto', null); codigo = ''; panel = null; historial = []; abrirPanel(false); $('lista').textContent = ''; $('t').value = '';
+  history.replaceState(null, '', location.pathname + location.search); puerta('sin', aviso);
+}
+function fecha(f){ const d = new Date(f + 'T12:00:00'); return isNaN(d) ? f : d.toLocaleDateString({ es:'es-AR', en:'en-GB', pt:'pt-BR' }[lengua] || lengua, { day:'numeric', month:'short' }) }
 function textos(){
-  L = TXT[panel.idioma] || TXT.es; document.documentElement.lang = panel.idioma;
-  document.title = $('titulo').textContent = L.titulo; $('idioma').textContent = L.otro; $('idioma').setAttribute('aria-label', L.otroLabel);
+  lengua = TXT[panel.idioma] ? panel.idioma : 'es'; L = TXT[lengua]; document.documentElement.lang = lengua; guardado.poner('os_idioma', lengua);
+  document.title = $('titulo').textContent = L.titulo; 
   $('t').placeholder = L.ph; $('t').setAttribute('aria-label', L.ph); $('enviar').textContent = L.enviar; $('nota').textContent = L.nota;
   abrirPanel($('panel').classList.contains('abierto')); pintarPanel();
 }
 function pintarHistorial(h){
   $('lista').textContent = '';
-  if (!h.length) { const m = mensaje('asistente', L.hola(panel.nombre)); const i = el('div', null, 'ideas'); L.ideas.forEach(t => i.append(boton(t, () => mandar(t)))); m.append(i) }
+  if (!h.length) { const m = mensaje('saludo', pon(L.hola, panel.nombre)); const i = el('div', null, 'ideas'); L.ideas.forEach(t => i.append(boton(t, () => mandar(t)))); m.append(i) }
   h.forEach(x => mensaje(x.rol, x.texto)); bajar();
 }
 let historial = [];
@@ -193,10 +213,14 @@ async function abrir(){
   try {
     const r = await llamar('estado');
     if (!r.ok) return puerta(r.error === 'codigo' ? 'mal' : 'red');
-    guardado.poner(codigo); panel = r.panel; historial = r.historial || [];
-    $('puerta').hidden = true; document.querySelector('header').hidden = document.querySelector('main').hidden = false;
-    textos(); pintarHistorial(historial);
+    guardado.poner('os_codigo', codigo); if (!self.NATIVA) history.replaceState(null, '', '#' + codigo); panel = r.panel; historial = r.historial || [];
+    lengua = TXT[panel.idioma] ? panel.idioma : 'es'; L = TXT[lengua];
+    guardado.leer('os_acepto') ? entrar() : puerta('ok');
   } catch { puerta('red') }
+}
+function entrar(){
+  $('puerta').hidden = true; document.querySelector('header').hidden = document.querySelector('main').hidden = false;
+  textos(); pintarHistorial(historial);
 }
 async function mandar(texto){
   texto = texto.trim(); if (!texto || ocupado) return;
@@ -210,7 +234,7 @@ async function mandar(texto){
     historial.push({ rol:'profe', texto }, { rol:'asistente', texto:r.respuesta });
     bajar(mensaje('asistente', r.respuesta));
     if (r.panel) { panel = r.panel; pintarPanel() }
-  } catch { fallo = true; espera.remove(); mio.remove(); const e = mensaje('asistente', L.error); e.dataset.error = 1; if (!$('t').value) { $('t').value = texto; alto() } bajar() }
+  } catch { fallo = true; espera.remove(); mio.remove(); const e = mensaje('error', L.error); e.dataset.error = 1; if (!$('t').value) { $('t').value = texto; alto() } bajar() }
   ocupado = false; $('enviar').disabled = false; $('idioma').disabled = false;
   if (fallo || matchMedia('(pointer:fine)').matches) $('t').focus();
 }
@@ -219,18 +243,24 @@ $('f').onsubmit = e => { e.preventDefault(); if (ocupado) return; const v = $('t
 $('t').oninput = alto;
 $('t').onkeydown = e => { if (e.key === 'Enter' && !e.shiftKey && !e.isComposing && matchMedia('(pointer:fine)').matches) { e.preventDefault(); $('f').requestSubmit() } };
 $('verPanel').onclick = () => abrirPanel(!$('panel').classList.contains('abierto'));
-$('idioma').onclick = async () => { $('idioma').disabled = true; try { const r = await llamar('idioma', panel.idioma === 'es' ? 'en' : 'es'); if (r.ok) { panel = r.panel; textos(); if (!historial.length) pintarHistorial([]) } } catch {} $('idioma').disabled = ocupado };
-$('reintentar').onclick = abrir;
+async function cambiarIdioma(v){
+  $('idioma').disabled = true;
+  try { const r = await llamar('idioma', v); if (r.ok) { panel = r.panel; textos(); if (!historial.length) pintarHistorial([]) } } catch {}
+  pintarPanel();
+}
 function empezar(){
   // El código queda en la dirección a propósito: así "Agregar a inicio" guarda un acceso que funciona.
   const h = location.hash.slice(1); codigo = /^[0-9a-f]{64}$/.test(h) ? h : '';
   if (h && !codigo) return puerta('mal');
-  codigo = codigo || guardado.leer() || '';
+  codigo = codigo || guardado.leer('os_codigo') || '';
   if (!codigo) return puerta('sin');
-  if (!h) history.replaceState(null, '', '#' + codigo);
   abrir();
 }
-addEventListener('hashchange', empezar); empezar();
+addEventListener('hashchange', empezar);
+// El teclado del teléfono achica solo la parte visible: la página se ajusta a ella para que el cuadro de texto no quede tapado.
+if (window.visualViewport) { const v = visualViewport, ajustar = () => { if (v.scale > 1.01) return; const abajo = $('lista').scrollHeight - $('lista').scrollTop - $('lista').clientHeight < 40; document.body.style.height = v.height + 'px'; scrollTo(0, 0); if (abajo) $('lista').scrollTop = 1e9 }; v.addEventListener('resize', ajustar) }
+self.atras = () => { if (!$('panel').classList.contains('abierto')) return false; abrirPanel(false); return true };
+self.NATIVA ? NATIVA.lista.then(empezar) : empezar();
 </script>
 </body>
 </html>

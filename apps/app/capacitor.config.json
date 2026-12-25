@@ -1,0 +1,26 @@
+{
+  "appId": "com.fedeandino.alumnos",
+  "appName": "Más Alumnos",
+  "webDir": "www",
+  "ios": {
+    "path": "../ios",
+    "contentInset": "never",
+    "backgroundColor": "#1c1c1e"
+  },
+  "android": {
+    "path": "../android",
+    "backgroundColor": "#1c1c1e"
+  },
+  "plugins": {
+    "SplashScreen": {
+      "launchShowDuration": 800,
+      "backgroundColor": "#1c1c1e",
+      "showSpinner": false
+    },
+    "SystemBars": {
+      "style": "DARK",
+      "insetsHandling": "native",
+      "initialViewportFitValueHint": "cover"
+    }
+  }
+}
