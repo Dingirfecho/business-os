@@ -66,14 +66,16 @@ if (!planes.length) await api('POST', '/v1/subscriptionPlanAvailabilities', {
   type: 'subscriptionPlanAvailabilities', attributes: { availableInNewTerritories: true, planType: process.env.PLAN || 'UPFRONT' },
   relationships: { subscription: link('subscriptions', sus.id), availableTerritories: { data: paises.map((id) => ({ type: 'territories', id })) } },
 });
-console.log(`Países: ${paises.length}`);
+const venta = planes.length ? (await todo(`/v1/subscriptionPlanAvailabilities/${planes[0].id}/availableTerritories?limit=200`).catch((e) => { console.log(`::warning::${e.message}`); return []; })).map((t) => t.id) : paises;
+console.log(`Países: ${venta.length}. China: ${venta.includes('CHN') ? 'sí' : 'no'}`);
 
-// Se pone el precio en dólares y Apple calcula el equivalente de cada país.
+// Se pone el precio en dólares y Apple calcula el equivalente de cada país. Apple pide precio también en China para aceptar
+// el envío, aunque la suscripción no se ofrezca ahí.
 const pais = (p) => p.relationships?.territory?.data?.id;
 const puestos = new Set((await todo(`/v1/subscriptions/${sus.id}/prices?include=territory&limit=200`)).map(pais));
 const base = (await todo(`/v1/subscriptions/${sus.id}/pricePoints?filter[territory]=USA&include=territory&limit=200`)).find((p) => Number(p.attributes.customerPrice) === PRECIO);
 if (!base) throw new Error(`Apple no tiene el precio ${PRECIO}`);
-const puntos = [base, ...await todo(`/v1/subscriptionPricePoints/${base.id}/equalizations?include=territory&limit=200`)].filter((p) => pais(p) !== 'CHN' && !puestos.has(pais(p)));
+const puntos = [base, ...await todo(`/v1/subscriptionPricePoints/${base.id}/equalizations?include=territory&limit=200`)].filter((p) => !puestos.has(pais(p)));
 let mal = 0;
 const poner = async (p) => { try { await api('POST', '/v1/subscriptionPrices', { type: 'subscriptionPrices', attributes: { startDate: null }, relationships: { subscription: link('subscriptions', sus.id), subscriptionPricePoint: link('subscriptionPricePoints', p.id), territory: link('territories', pais(p)) } }); } catch (e) { mal++; console.log(`::error::${pais(p)}: ${e.message}`); } };
 if (puntos[0] === base) await poner(puntos.shift());
