@@ -1,0 +1,26 @@
+# Crea la suscripción mensual en Google Play. No envía nada a revisión.
+name: Crear suscripción de Google Play
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency: crear-suscripcion-play
+
+jobs:
+  suscripcion:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with: { node-version: 24, package-manager-cache: false }
+      - name: Crear
+        env:
+          PLAY: ${{ secrets.GOOGLE_PLAY_STORE }}
+          APP_ID: com.fedeandino.meditationos
+        run: |
+          [ -n "$PLAY" ] || { echo "::error::Falta el secret GOOGLE_PLAY_STORE"; exit 1; }
+          node store/crear-suscripcion-play.mjs

@@ -25,7 +25,9 @@ Para mandárselo a alguien, correr después **Link de Android de prueba**: deja 
 2. Correr **Crear clave de Android**, bajar `clave-android` y pegar el contenido de `ANDROID_KEYSTORE.txt` en el secret `ANDROID_KEYSTORE`. Guardar una copia de la clave.
 3. Crear la app en Play Console: `Meditation OS`, inglés (EE. UU.), aplicación, gratis. Darle permiso sobre esta app a la cuenta de servicio.
 4. Correr **Publicar apps** con `android` y sin *Subir a Google Play*. Bajar `android-aab` y subir el `.aab` a mano en *Prueba interna*.
-5. Correr **Cargar ficha de Google Play**: textos, imágenes y versión de producción en borrador.
+5. Correr **Crear suscripción de Google Play** (US$ 1,99 por mes). Necesita el perfil de pagos de Play Console.
+6. Cargar el mismo JSON con el nombre `GOOGLE_PLAY_STORE` en los [secrets de Supabase](https://supabase.com/dashboard/project/ybjquedtwkalgtrhovml/functions/secrets): con él, el servidor comprueba cada compra.
+7. Correr **Cargar ficha de Google Play**: textos, imágenes y versión de producción en borrador.
 
 ## Antes de mandar a revisión
 

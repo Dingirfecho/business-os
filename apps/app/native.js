@@ -15,17 +15,21 @@ if (capacitorExports.Capacitor.isNativePlatform()) {
     } catch {}
     lista = true; copiar();
   })();
-  // La suscripción existe solo en Apple por ahora: en Android la app muestra que se compra más adelante.
-  const PLAN = 'com.fedeandino.kirti.monthly', Tienda = capacitorExports.registerPlugin('NativePurchases');
-  const compras = capacitorExports.Capacitor.getPlatform() !== 'ios' ? null : {
+  // La misma suscripción en las dos tiendas. Cada compra se comprueba en el servidor: Apple la firma, Google da un código para consultarla.
+  const google = capacitorExports.Capacitor.getPlatform() === 'android', Tienda = capacitorExports.registerPlugin('NativePurchases');
+  const PLAN = google ? 'com.fedeandino.meditationos.monthly' : 'com.fedeandino.kirti.monthly';
+  const prueba = (t) => (google ? t?.purchaseToken && { token: t.purchaseToken } : t?.jwsRepresentation && { jws: t.jwsRepresentation }) || null;
+  const compras = {
+    google,
     producto: () => Tienda.getProducts({ productIdentifiers: [PLAN], productType: 'subs' }).then((r) => r.products[0], () => null),
-    // Devuelve la compra firmada por Apple, o null si la persona cerró la ventana o falta que alguien la apruebe.
-    comprar: () => Tienda.purchaseProduct({ productIdentifier: PLAN, productType: 'subs' }).then((t) => t.jwsRepresentation, (e) => {
-      if (/cancel|pending/i.test(e.message)) return null;
+    // Devuelve la prueba de la compra, o null si la persona cerró la ventana o falta que alguien la apruebe.
+    // En Google la confirma el servidor, después de dar el plan: si algo falla, a la persona se le devuelve la plata.
+    comprar: () => Tienda.purchaseProduct({ productIdentifier: PLAN, productType: 'subs', ...(google && { planIdentifier: 'monthly', autoAcknowledgePurchases: false }) }).then(prueba, (e) => {
+      if (/cancel|pending|not purchased/i.test(e.message)) return null;
       throw e;
     }),
     restaurar: () => Tienda.restorePurchases(),
-    vigente: async () => (await Tienda.getPurchases({ productType: 'subs', onlyCurrentEntitlements: true })).purchases.find((t) => t.productIdentifier === PLAN)?.jwsRepresentation,
+    vigente: async () => prueba((await Tienda.getPurchases({ productType: 'subs', onlyCurrentEntitlements: true })).purchases.find((t) => t.productIdentifier === PLAN)),
     administrar: () => Tienda.manageSubscriptions(),
   };
   self.NATIVA = { lista: listo, copiar, copiarTexto: (texto) => Portapapeles.write({ string: texto }), compras };

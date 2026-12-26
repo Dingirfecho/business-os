@@ -1,6 +1,9 @@
 const URL_API = 'https://fedeandino.app.n8n.cloud/webhook/asistente-profes';
 const URL_COMPRA = 'https://ybjquedtwkalgtrhovml.supabase.co/functions/v1/os-compra';
-const TERMINOS = 'https://www.apple.com/legal/internet-services/itunes/dev/stdeula/';
+const TERMINOS = self.NATIVA?.compras.google ? 'https://play.google.com/about/play-terms/' : 'https://www.apple.com/legal/internet-services/itunes/dev/stdeula/';
+// En Android los textos de la compra nombran a Google en vez de a Apple.
+if (self.NATIVA?.compras.google) for (const t of Object.values(TXT)) for (const k of ['comprando', 'sinCompra', 'renueva'])
+  t[k] = t[k].replace(/del App Store/g, 'de Google Play').replace(/al App Store/g, 'a Google Play').replace(/da App Store/g, 'do Google Play').replace(/\ba App Store/g, 'o Google Play').replace(/de l’App Store/g, 'de Google Play').replace(/\bthe App Store/g, 'Google Play').replace(/App Store/g, 'Google Play').replace(/Apple/g, 'Google');
 const BOT = 'meditationosbot'; // usuario del bot de Telegram, sin @. Vacío: no se muestra el botón.
 const PRIVACIDAD = 'https://os.fedeandino.com/app/privacidad.html';
 const CONTACTO = { wa: '5491128575753', mail: 'fedeandino@ai-q.fit' };
@@ -328,9 +331,9 @@ const VISTAS = {
 function confirmar(b, fn){ const si = boton(b.textContent, () => fn(si), 'peligro'), caja = b.parentNode, no = boton(L.no, () => caja.replaceChildren(b)); caja.replaceChildren(si, no) ; no.focus() }
 
 // ---------- Compra ----------
-// Manda la compra firmada por Apple al servidor, que la comprueba. Una compra es de una sola cuenta.
-async function registrar(jws, avisar){
-  const r = await (await fetch(URL_COMPRA, { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({ codigo, jws }), signal: AbortSignal.timeout(30000) })).json();
+// Manda la compra al servidor, que la comprueba con Apple o con Google. Una compra es de una sola cuenta.
+async function registrar(prueba, avisar){
+  const r = await (await fetch(URL_COMPRA, { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({ codigo, ...prueba }), signal: AbortSignal.timeout(30000) })).json();
   if (!r.ok) throw new Error(r.error);
   if (!codigo) { codigo = r.codigo; return abrir() }
   if (r.codigo !== codigo) {
