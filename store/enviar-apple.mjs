@@ -43,6 +43,11 @@ const adjuntos = review ? await si(`/v1/appStoreReviewDetails/${review.id}/appSt
 const estados = (l) => l.map((v) => `${v.attributes.version} ${v.attributes.state}`).join(', ') || 'ninguna';
 console.log(`Versión: ${current.attributes.versionString} ${current.attributes.appStoreState}. Build: ${build?.attributes.version || 'ninguno'}`);
 console.log(`Suscripción: ${sus?.attributes.state}. Versiones: ${estados(versiones)}. Grupo: ${estados(deGrupo)}`);
+if (sus) {
+  const foto = await si(`/v1/subscriptions/${sus.id}/appStoreReviewScreenshot`), estado = (l) => (l || []).map((x) => `${x.attributes.locale} ${x.attributes.state || ''}`).join(', ');
+  console.log(`Captura de la compra: ${foto?.attributes.assetDeliveryState?.state || 'falta'}. Textos: ${estado(await si(`/v1/subscriptions/${sus.id}/subscriptionLocalizations`))}. Del grupo: ${estado(await si(`/v1/subscriptionGroups/${grupo.id}/subscriptionGroupLocalizations`))}`);
+  console.log(`Datos: ${JSON.stringify(sus.attributes)}. Planes: ${JSON.stringify((await si(`/v1/subscriptions/${sus.id}/planAvailabilities`))?.map((x) => x.attributes))}`);
+}
 console.log(`Adjuntos para la revisión: ${adjuntos.length}`);
 if (!ENVIAR) process.exit();
 
