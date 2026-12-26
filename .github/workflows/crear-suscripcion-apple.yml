@@ -1,0 +1,25 @@
+# Crea la suscripción mensual en App Store Connect. No envía nada a revisión.
+name: Crear suscripción de Apple
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency: crear-suscripcion-apple
+
+jobs:
+  suscripcion:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with: { node-version: 24, package-manager-cache: false }
+      - run: node store/crear-suscripcion-apple.mjs
+        env:
+          P8: ${{ secrets.APPLE_APP_STORE }}
+          KEY_ID: ${{ secrets.APPLE_KEY_ID }}
+          ISSUER_ID: ${{ secrets.APPLE_ISSUER_ID }}
+          APP_ID: com.fedeandino.kirti
