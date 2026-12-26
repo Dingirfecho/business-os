@@ -1,4 +1,4 @@
-package com.fedeandino.alumnos;
+package com.fedeandino.kirti;
 
 import android.os.Bundle;
 import androidx.activity.EdgeToEdge;

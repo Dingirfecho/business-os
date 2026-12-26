@@ -2,7 +2,7 @@
 
 Todo se hace desde GitHub, con el navegador. No hace falta una Mac. Las dos apps llevan adentro la misma página que está en `app/`.
 
-- Id: `com.fedeandino.alumnos`. **No se puede cambiar después del primer envío.**
+- Id: `com.fedeandino.kirti`. **No se puede cambiar después del primer envío.**
 - La versión está en `apps/app/package.json`; el número de build sube solo.
 - Los textos de la página están en `app/textos.js` y los de las tiendas en `store/textos.json`.
 

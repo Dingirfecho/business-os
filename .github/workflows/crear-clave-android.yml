@@ -20,10 +20,10 @@ jobs:
           [ -z "$YA" ] || { echo "::error::Ya hay una clave cargada en ANDROID_KEYSTORE. No hace falta otra."; exit 1; }
           [ "${#PASS}" -ge 20 ] || { echo "::error::Falta el secret ANDROID_KEYSTORE_PASSWORD, o tiene menos de 20 caracteres."; exit 1; }
           mkdir clave
-          keytool -genkeypair -keystore clave/alumnos-upload.jks -storetype PKCS12 -alias upload \
+          keytool -genkeypair -keystore clave/kirti-upload.jks -storetype PKCS12 -alias upload \
             -keyalg RSA -keysize 4096 -validity 10000 \
-            -storepass:env PASS -keypass:env PASS -dname "CN=Mas Alumnos, O=Federico Andino, C=AR"
-          base64 -w0 clave/alumnos-upload.jks > clave/ANDROID_KEYSTORE.txt
+            -storepass:env PASS -keypass:env PASS -dname "CN=Kirti, O=Federico Andino, C=AR"
+          base64 -w0 clave/kirti-upload.jks > clave/ANDROID_KEYSTORE.txt
       - uses: actions/upload-artifact@v4
         with:
           name: clave-android

@@ -1,6 +1,6 @@
 {
-  "appId": "com.fedeandino.alumnos",
-  "appName": "Más Alumnos",
+  "appId": "com.fedeandino.kirti",
+  "appName": "Kirti",
   "webDir": "www",
   "ios": {
     "path": "../ios",
