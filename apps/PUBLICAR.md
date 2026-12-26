@@ -10,6 +10,8 @@ Todo se hace desde GitHub, con el navegador. No hace falta una Mac. Las dos apps
 
 **Compilar**, en Actions, arma las dos apps sin claves. Al pie de la ejecución queda `prueba-android`, un `.apk` que se instala directo en el teléfono.
 
+Para mandárselo a alguien, correr después **Link de Android de prueba**: deja el archivo en https://github.com/Dingirfecho/business-os/releases/download/prueba-android/meditation-os.apk . Cada build de prueba lleva otra firma: para pasar a uno nuevo hay que desinstalar el anterior, guardando antes la clave de la cuenta (Yo, Tu cuenta).
+
 ## Probar en iPhone (TestFlight)
 
 1. Cargar en [Settings, Secrets and variables, Actions](https://github.com/Dingirfecho/business-os/settings/secrets/actions) los secrets `APPLE_APP_STORE`, `APPLE_KEY_ID`, `APPLE_ISSUER_ID` y `APPLE_TEAM_ID`. Son los mismos que en las otras apps, pero GitHub los guarda por repositorio. Nunca van en un chat ni en el repo.

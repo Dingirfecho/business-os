@@ -1,0 +1,27 @@
+# Publica el último .apk de prueba que armó "Compilar", para bajarlo con un link desde el teléfono.
+name: Link de Android de prueba
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  actions: read
+
+concurrency: link-android
+
+jobs:
+  link:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+    steps:
+      - run: |
+          read -r RUN SHA < <(gh api "repos/$GH_REPO/actions/artifacts?name=prueba-android&per_page=20" -q '[.artifacts[]|select((.expired|not) and .workflow_run.head_branch=="main")][0]|"\(.workflow_run.id) \(.workflow_run.head_sha)"')
+          gh run download "$RUN" -n prueba-android
+          mv app-debug.apk meditation-os.apk
+          gh release view prueba-android >/dev/null 2>&1 || gh release create prueba-android --prerelease --target "$SHA" --title "Meditation OS for Android (test)" --notes "Test version. Google Play version coming later."
+          gh release upload prueba-android meditation-os.apk --clobber
+          echo "Commit $SHA"; sha256sum meditation-os.apk
