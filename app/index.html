@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="es">
+<html lang="en">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
@@ -107,7 +107,7 @@ const guardado = {
   poner(k, v){ try { v == null ? localStorage.removeItem(k) : localStorage.setItem(k, v) } catch {} self.NATIVA?.copiar() }
 };
 const pon = (t, v) => t.replace('%s', () => v);
-let codigo = '', lengua = guardado.leer('os_idioma') || (navigator.language || 'es').slice(0, 2), L = TXT[lengua] || (lengua = 'es', TXT.es), panel = null, ocupado = false;
+let codigo = '', lengua = guardado.leer('os_idioma') || (navigator.language || 'en').slice(0, 2), L = TXT[lengua] || (lengua = 'en', TXT.en), panel = null, ocupado = false;
 
 function el(tag, texto, clase){ const e = document.createElement(tag); if (texto != null) e.textContent = texto; if (clase) e.className = clase; return e }
 function boton(texto, fn, clase){ const b = el('button', texto, clase); b.type = 'button'; b.onclick = fn; return b }
@@ -197,7 +197,7 @@ function salir(aviso){
 }
 function fecha(f){ const d = new Date(f + 'T12:00:00'); return isNaN(d) ? f : d.toLocaleDateString({ es:'es-AR', en:'en-GB', pt:'pt-BR' }[lengua] || lengua, { day:'numeric', month:'short' }) }
 function textos(){
-  lengua = TXT[panel.idioma] ? panel.idioma : 'es'; L = TXT[lengua]; document.documentElement.lang = lengua; guardado.poner('os_idioma', lengua);
+  lengua = TXT[panel.idioma] ? panel.idioma : 'en'; L = TXT[lengua]; document.documentElement.lang = lengua; guardado.poner('os_idioma', lengua);
   document.title = $('titulo').textContent = L.titulo; 
   $('t').placeholder = L.ph; $('t').setAttribute('aria-label', L.ph); $('enviar').textContent = L.enviar; $('nota').textContent = L.nota;
   abrirPanel($('panel').classList.contains('abierto')); pintarPanel();
@@ -214,7 +214,7 @@ async function abrir(){
     const r = await llamar('estado');
     if (!r.ok) return puerta(r.error === 'codigo' ? 'mal' : 'red');
     guardado.poner('os_codigo', codigo); if (!self.NATIVA) history.replaceState(null, '', '#' + codigo); panel = r.panel; historial = r.historial || [];
-    lengua = TXT[panel.idioma] ? panel.idioma : 'es'; L = TXT[lengua];
+    lengua = TXT[panel.idioma] ? panel.idioma : 'en'; L = TXT[lengua];
     guardado.leer('os_acepto') ? entrar() : puerta('ok');
   } catch { puerta('red') }
 }
