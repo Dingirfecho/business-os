@@ -1,2 +1,3 @@
 "CFBundleName" = "Meditation OS";
 "CFBundleDisplayName" = "Meditation OS";
+"NSMicrophoneUsageDescription" = "सहायक को भेजे जाने वाले ऑडियो रिकॉर्ड करने के लिए।";

@@ -1,2 +1,3 @@
 "CFBundleName" = "Meditation OS";
 "CFBundleDisplayName" = "Meditation OS";
+"NSMicrophoneUsageDescription" = "Pour enregistrer les messages vocaux que tu envoies à l’assistant.";

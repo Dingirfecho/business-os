@@ -1,2 +1,3 @@
 "CFBundleName" = "Meditation OS";
 "CFBundleDisplayName" = "Meditation OS";
+"NSMicrophoneUsageDescription" = "Για να ηχογραφείς τα μηνύματα που στέλνεις στον βοηθό.";
