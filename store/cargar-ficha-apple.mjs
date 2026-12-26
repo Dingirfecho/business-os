@@ -40,8 +40,13 @@ if (!ids.some((i) => i.attributes.identifier === APP_ID)) {
   console.log(`Identificador registrado: ${APP_ID}`);
 }
 const [app] = await api('GET', `/v1/apps?filter[bundleId]=${APP_ID}`);
+if (!app) {
+  // Por si la ficha se creó con otro identificador nuestro.
+  const otras = (await api('GET', '/v1/apps?limit=200')).filter((a) => /meditation|kirti/i.test(`${a.attributes.bundleId} ${a.attributes.name}`));
+  console.log(`Fichas parecidas: ${otras.map((a) => `${a.attributes.name} (${a.attributes.bundleId}, ${a.attributes.primaryLocale})`).join(' | ') || 'ninguna'}`);
+}
 if (!app) throw new Error(`El identificador ${APP_ID} ya está registrado. Falta crear la app en App Store Connect: Apps, botón +.`);
-console.log(`App: ${app.attributes.name}`);
+console.log(`App: ${app.attributes.name} (${app.attributes.primaryLocale})`);
 
 const [current] = await api('GET', `/v1/apps/${app.id}/appStoreVersions?filter[platform]=IOS&limit=1`);
 if (!current) throw new Error('La app no tiene ninguna versión de iOS.');
