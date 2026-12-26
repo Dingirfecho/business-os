@@ -92,15 +92,15 @@ await api('PATCH', `/v1/appStoreReviewDetails/${review.id}`, { type: 'appStoreRe
 
 const abiertos = await api('GET', `/v1/reviewSubmissions?filter[app]=${app.id}&filter[platform]=IOS&filter[state]=READY_FOR_REVIEW`);
 const envio = abiertos[0] || await api('POST', '/v1/reviewSubmissions', { type: 'reviewSubmissions', attributes: { platform: 'IOS' }, relationships: { app: link('apps', app.id) } });
-if (!(await api('GET', `/v1/reviewSubmissions/${envio.id}/items`)).length) {
-  const sumar = (nombre, type, id) => api('POST', '/v1/reviewSubmissionItems', { type: 'reviewSubmissionItems', relationships: { reviewSubmission: link('reviewSubmissions', envio.id), [nombre]: link(type, id) } });
-  await sumar('appStoreVersion', 'appStoreVersions', current.id);
-  // La primera suscripción tiene que ir junto con la versión de la app.
-  const lista = (l) => l.find((v) => /PREPARE|READY_FOR_REVIEW|REJECTED/.test(v.attributes.state));
-  const g = lista(deGrupo), v = lista(versiones);
-  if (!v) throw new Error('La suscripción no está lista para ir en el envío.');
-  if (g) await sumar('subscriptionGroupVersion', 'subscriptionGroupVersions', g.id);
-  await sumar('subscriptionVersion', 'subscriptionVersions', v.id);
-}
+// Un intento anterior pudo dejar el envío a medias: se suma solo lo que falta.
+const puestas = (await api('GET', `/v1/reviewSubmissions/${envio.id}/items?include=appStoreVersion,subscriptionVersion,subscriptionGroupVersion`)).flatMap((x) => Object.keys(x.relationships || {}).filter((k) => x.relationships[k].data));
+const sumar = async (nombre, type, id) => { if (!puestas.includes(nombre)) await api('POST', '/v1/reviewSubmissionItems', { type: 'reviewSubmissionItems', relationships: { reviewSubmission: link('reviewSubmissions', envio.id), [nombre]: link(type, id) } }); };
+await sumar('appStoreVersion', 'appStoreVersions', current.id);
+// La primera suscripción tiene que ir junto con la versión de la app.
+const lista = (l) => l.find((v) => /PREPARE|READY|REJECTED/.test(v.attributes.state));
+const g = lista(deGrupo), v = lista(versiones);
+if (!v) throw new Error('La suscripción no está lista para ir en el envío.');
+if (g) await sumar('subscriptionGroupVersion', 'subscriptionGroupVersions', g.id);
+await sumar('subscriptionVersion', 'subscriptionVersions', v.id);
 const sent = await api('PATCH', `/v1/reviewSubmissions/${envio.id}`, { type: 'reviewSubmissions', id: envio.id, attributes: { submitted: true } });
 console.log(`Enviada: ${sent.attributes.state}`);
