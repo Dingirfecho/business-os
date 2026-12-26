@@ -1,4 +1,6 @@
 const URL_API = 'https://fedeandino.app.n8n.cloud/webhook/asistente-profes';
+const URL_COMPRA = 'https://ybjquedtwkalgtrhovml.supabase.co/functions/v1/os-compra';
+const TERMINOS = 'https://www.apple.com/legal/internet-services/itunes/dev/stdeula/';
 const BOT = 'meditationosbot'; // usuario del bot de Telegram, sin @. Vacío: no se muestra el botón.
 const PRIVACIDAD = 'https://os.fedeandino.com/app/privacidad.html';
 const CONTACTO = { wa: '5491128575753', mail: 'fedeandino@ai-q.fit' };
@@ -281,8 +283,26 @@ const VISTAS = {
   },
 
   plan(V){
-    const m = panel.mensajes, plan = el('div', null, 'tarjeta', el('p', L.planT, 'dim chico'), el('h2', L.planes[panel.plan]), el('p', pon(L.usados, m.usados, m.tope), 'dim'));
-    V.append(plan, tarjeta(el('h2', L.fullT), panel.completo ? null : el('p', L.precio, 'precio'), puntos(L.fullL), panel.completo ? null : el('p', L.pronto, 'dim')), tarjeta(el('h2', L.gratisT), puntos(L.gratisL))); return L.planT;
+    const m = panel.mensajes, pago = panel.plan === 'pago' && panel.completo, C = self.NATIVA?.compras, aca = actual(),
+      vender = !panel.completo || (panel.plan === 'equipo' && C); // el equipo también ve la compra, para poder probarla
+    V.append(el('div', null, 'tarjeta', el('p', L.planT, 'dim chico'), el('h2', L.planes[panel.completo ? panel.plan : 'gratis']), el('p', pon(L.usados, m.usados, m.tope), 'dim'), pago && C && botones(boton(L.administrar, () => C.administrar()))));
+    const full = tarjeta(el('h2', L.fullT), vender ? el('p', L.precio, 'precio') : null, puntos(L.fullL)); V.append(full);
+    if (vender) {
+      if (!C) full.append(el('p', L.pronto, 'dim'));
+      else C.producto().then(p => {
+        if (actual() !== aca) return;
+        if (!p) return full.append(el('p', L.pronto, 'dim'));
+        full.querySelector('.precio').textContent = p.priceString;
+        const b = boton(L.comprar, async () => {
+          b.disabled = true; b.textContent = L.comprando;
+          try { const t = await C.comprar(); if (t) await registrar(t, true) } catch { aviso(L.compraE); full.append(el('p', L.compraE, 'dim')) }
+          b.disabled = false; b.textContent = L.comprar;
+        }, 'oro');
+        full.append(botones(b), el('p', pon(L.renueva, p.priceString), 'dim chico'));
+      });
+      if (C) { const r = boton(L.restaurar, () => restaurar(r), 'leve'); V.append(r) }
+    }
+    V.append(tarjeta(el('h2', L.gratisT), puntos(L.gratisL)), el('p', null, 'chico', enlace(L.terminos, TERMINOS), ' · ', enlace(L.priv, `${PRIVACIDAD}#${lengua}`))); return L.planT;
   },
   contacto(V){
     V.append(tarjeta(el('p', L.contactoP), botones(enlace('WhatsApp', `https://wa.me/${CONTACTO.wa}?text=${encodeURIComponent('Meditation OS: ')}`, 'boton oro'), enlace(L.mail, `mailto:${CONTACTO.mail}?subject=Meditation%20OS`, 'boton'))), el('p', CONTACTO.mail, 'dim')); return L.contacto;
@@ -295,7 +315,7 @@ const VISTAS = {
   yo(V){
     const p = panel.puntaje, h = boton(null, () => ir('rango'), 'heroe'), d = el('div', null, '', el('b', panel.nombre), el('span', `${L.rangos[p.rango - 1]} · ${pon(L.puntos, p.puntos)}`)); h.append(insignia(p.rango, avance(), 76), d);
     V.append(h, el('div', null, 'lista', fila(icono('clase'), L.comoEnseno, panel.perfil?.tradicion || panel.perfil?.ensena, () => ir('perfil')), fila(icono('curso'), L.curso, panel.curso?.nombre, () => ir('curso')), fila(icono('estrella'), L.misClases, null, () => ir('clases')), fila(icono('precio'), L.calc, null, () => ir('calc'))),
-      el('div', null, 'lista', fila(icono('programa'), L.planT, L.planes[panel.plan], () => ir('plan')), fila(icono('lugar'), L.dir, panel.pendientes ? `${L.revisar}: ${panel.pendientes}` : panel.lugar ? `${panel.lugar.nombre} · ${L.lEstado[panel.lugar.estado]}` : null, () => ir('dir')), fila(icono('contacto'), L.contacto, null, () => ir('contacto')), BOT && fila(icono('enviar'), panel.telegram ? 'Telegram' : L.tg, panel.telegram ? L.tgOk : null, () => window.open(`https://t.me/${BOT}${panel.telegram ? '' : '?start=' + codigo}`, '_blank', 'noopener'))),
+      el('div', null, 'lista', fila(icono('programa'), L.planT, L.planes[panel.completo ? panel.plan : 'gratis'], () => ir('plan')), fila(icono('lugar'), L.dir, panel.pendientes ? `${L.revisar}: ${panel.pendientes}` : panel.lugar ? `${panel.lugar.nombre} · ${L.lEstado[panel.lugar.estado]}` : null, () => ir('dir')), fila(icono('contacto'), L.contacto, null, () => ir('contacto')), BOT && fila(icono('enviar'), panel.telegram ? 'Telegram' : L.tg, panel.telegram ? L.tgOk : null, () => window.open(`https://t.me/${BOT}${panel.telegram ? '' : '?start=' + codigo}`, '_blank', 'noopener'))),
       campo(L.idioma, idiomas(cambiarIdioma)), el('div', null, 'lista', fila(icono('yo'), L.cuenta, null, () => ir('cuenta')))); return L.tabs[4];
   },
   cuenta(V){
@@ -306,6 +326,27 @@ const VISTAS = {
   }
 };
 function confirmar(b, fn){ const si = boton(b.textContent, () => fn(si), 'peligro'), caja = b.parentNode, no = boton(L.no, () => caja.replaceChildren(b)); caja.replaceChildren(si, no) ; no.focus() }
+
+// ---------- Compra ----------
+// Manda la compra firmada por Apple al servidor, que la comprueba. Una compra es de una sola cuenta.
+async function registrar(jws, avisar){
+  const r = await (await fetch(URL_COMPRA, { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({ codigo, jws }), signal: AbortSignal.timeout(30000) })).json();
+  if (!r.ok) throw new Error(r.error);
+  if (!codigo) { codigo = r.codigo; return abrir() }
+  if (r.codigo !== codigo) {
+    if (avisar) { ir('plan'); $('vista').prepend(tarjeta(el('p', L.otraCuenta), botones(boton(L.irOtra, () => { codigo = r.codigo; abrir() }, 'oro')))) }
+    return;
+  }
+  const antes = panel.completo; ponerPanel(r.panel); if (panel.completo !== antes) programa = null;
+  if (avisar) { aviso(L.gracias); pintar() }
+}
+async function restaurar(b){
+  b.disabled = true;
+  try { await NATIVA.compras.restaurar(); const t = await NATIVA.compras.vigente(); if (t) await registrar(t, true); else aviso(L.sinCompra) } catch { aviso(L.compraE) }
+  b.disabled = false;
+}
+// Al abrir, sin molestar: así una renovación o una compra que quedó a medias se anota sola.
+async function revisarCompra(){ try { if (!['gratis', 'pago'].includes(panel.plan)) return; const t = await self.NATIVA?.compras?.vigente(); if (t && panel) await registrar(t) } catch {} }
 
 // ---------- Chat ----------
 function paraMandar(texto){
@@ -431,7 +472,7 @@ function puerta(cual, nota){
     try { codigo = ''; const r = await llamar('crear', { nombre: nombre.value.trim(), idioma: lengua, ensena: que.value.trim() }); if (!r.ok || !r.codigo) throw 0; codigo = r.codigo; guardado.poner('os_codigo', codigo); panel = r.panel; historial = []; puerta('ok') }
     catch { b.disabled = false; if (!C.querySelector('[role=alert]')) { const e = el('p', L.crearE); e.setAttribute('role', 'alert'); b.before(e) } }
   }, 'oro');
-  C.append(...[n].filter(Boolean), el('h1', L.bienT), el('p', L.bienP), campo(L.nombre, nombre), campo(L.ensena, que), b, campo(L.idioma, idiomas(v => { guardarLo(); lengua = v; L = TXT[v]; guardado.poner('os_idioma', v); puerta('bien') })), boton(L.tengo, () => { guardarLo(); puerta('clave') }, 'leve'), priv);
+  C.append(...[n].filter(Boolean), el('h1', L.bienT), el('p', L.bienP), campo(L.nombre, nombre), campo(L.ensena, que), b, campo(L.idioma, idiomas(v => { guardarLo(); lengua = v; L = TXT[v]; guardado.poner('os_idioma', v); puerta('bien') })), ...(self.NATIVA?.compras ? [(() => { const r = boton(L.yaCompre, () => { codigo = ''; restaurar(r) }, 'leve'); return r })()] : []), boton(L.tengo, () => { guardarLo(); puerta('clave') }, 'leve'), priv);
 }
 function ponerIdioma(){
   lengua = TXT[panel.idioma] ? panel.idioma : 'en'; L = TXT[lengua]; document.documentElement.lang = lengua; guardado.poner('os_idioma', lengua);
@@ -456,7 +497,7 @@ async function abrir(){
 function entrar(){
   $('puerta').hidden = true; document.querySelector('header').hidden = document.querySelector('main').hidden = document.querySelector('nav').hidden = false;
   if (location.hash) history.replaceState(null, '', location.pathname + location.search);
-  ponerIdioma(); ir('hoy'); traerPrograma().catch(() => {});
+  ponerIdioma(); ir('hoy'); traerPrograma().catch(() => {}); revisarCompra();
 }
 async function cambiarIdioma(v, sel){
   if (ocupado) { sel.value = lengua; return } sel.disabled = true;

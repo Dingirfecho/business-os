@@ -15,6 +15,19 @@ if (capacitorExports.Capacitor.isNativePlatform()) {
     } catch {}
     lista = true; copiar();
   })();
-  self.NATIVA = { lista: listo, copiar, copiarTexto: (texto) => Portapapeles.write({ string: texto }) };
+  // La suscripción existe solo en Apple por ahora: en Android la app muestra que se compra más adelante.
+  const PLAN = 'com.fedeandino.kirti.monthly', Tienda = capacitorExports.registerPlugin('NativePurchases');
+  const compras = capacitorExports.Capacitor.getPlatform() !== 'ios' ? null : {
+    producto: () => Tienda.getProducts({ productIdentifiers: [PLAN], productType: 'subs' }).then((r) => r.products[0], () => null),
+    // Devuelve la compra firmada por Apple, o null si la persona cerró la ventana o falta que alguien la apruebe.
+    comprar: () => Tienda.purchaseProduct({ productIdentifier: PLAN, productType: 'subs' }).then((t) => t.jwsRepresentation, (e) => {
+      if (/cancel|pending/i.test(e.message)) return null;
+      throw e;
+    }),
+    restaurar: () => Tienda.restorePurchases(),
+    vigente: async () => (await Tienda.getPurchases({ productType: 'subs', onlyCurrentEntitlements: true })).purchases.find((t) => t.productIdentifier === PLAN)?.jwsRepresentation,
+    administrar: () => Tienda.manageSubscriptions(),
+  };
+  self.NATIVA = { lista: listo, copiar, copiarTexto: (texto) => Portapapeles.write({ string: texto }), compras };
   App.addListener('backButton', () => { if (!self.atras?.()) App.minimizeApp(); });
 }

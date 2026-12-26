@@ -13,9 +13,10 @@ let package = Package(
     dependencies: [
         .package(name: "capacitor-ios", path: "symlinks/capacitor-ios"),
         .package(name: "CapacitorApp", path: "../../../app/node_modules/@capacitor/app"),
+        .package(name: "CapacitorClipboard", path: "../../../app/node_modules/@capacitor/clipboard"),
         .package(name: "CapacitorPreferences", path: "../../../app/node_modules/@capacitor/preferences"),
         .package(name: "CapacitorSplashScreen", path: "../../../app/node_modules/@capacitor/splash-screen"),
-        .package(name: "CapacitorClipboard", path: "../../../app/node_modules/@capacitor/clipboard")
+        .package(name: "CapgoNativePurchases", path: "../../../app/node_modules/@capgo/native-purchases")
     ],
     targets: [
         .target(
@@ -23,9 +24,10 @@ let package = Package(
             dependencies: [
                 .product(name: "Capacitor", package: "capacitor-ios"),
                 .product(name: "CapacitorApp", package: "CapacitorApp"),
+                .product(name: "CapacitorClipboard", package: "CapacitorClipboard"),
                 .product(name: "CapacitorPreferences", package: "CapacitorPreferences"),
                 .product(name: "CapacitorSplashScreen", package: "CapacitorSplashScreen"),
-                .product(name: "CapacitorClipboard", package: "CapacitorClipboard")
+                .product(name: "CapgoNativePurchases", package: "CapgoNativePurchases")
             ]
         )
     ]

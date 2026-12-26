@@ -45,6 +45,10 @@ sus ||= (await api('POST', '/v1/subscriptions', {
   attributes: { name: 'Meditation OS Monthly', productId: PRODUCTO, subscriptionPeriod: 'ONE_MONTH', familySharable: false, groupLevel: 1,
     reviewNote: 'Opens the whole 30-day program, all classes and messages, and 300 assistant messages a month. Buy it in Me > Your plan.' },
 })).data;
+// Apple avisa a esta dirección las renovaciones, bajas y devoluciones (compras reales y de prueba).
+const AVISOS = 'https://ybjquedtwkalgtrhovml.supabase.co/functions/v1/os-compra';
+const conAvisos = (await api('PATCH', `/v1/apps/${app.id}`, { type: 'apps', id: app.id, attributes: { subscriptionStatusUrl: AVISOS, subscriptionStatusUrlVersion: 'V2', subscriptionStatusUrlForSandbox: AVISOS, subscriptionStatusUrlVersionForSandbox: 'V2' } })).data.attributes;
+console.log(`Avisos: ${conAvisos.subscriptionStatusUrl} ${conAvisos.subscriptionStatusUrlVersion}`);
 console.log(`Grupo ${grupo.id}, suscripción ${sus.id}`);
 
 const deGrupo = await todo(`/v1/subscriptionGroups/${grupo.id}/subscriptionGroupLocalizations?limit=50`);
