@@ -49,7 +49,23 @@ if (sus) {
   console.log(`Datos: ${JSON.stringify(sus.attributes)}. Planes: ${JSON.stringify((await si(`/v1/subscriptions/${sus.id}/planAvailabilities`))?.map((x) => x.attributes))}`);
 }
 console.log(`Adjuntos para la revisión: ${adjuntos.length}`);
+const enFila = (await si(`/v1/reviewSubmissions?filter[app]=${app.id}&filter[platform]=IOS&filter[state]=WAITING_FOR_REVIEW,IN_REVIEW,UNRESOLVED_ISSUES`) || [])[0];
+if (enFila) {
+  const partes = await api('GET', `/v1/reviewSubmissions/${enFila.id}/items?include=appStoreVersion,subscriptionVersion,subscriptionGroupVersion`);
+  console.log(`Envío: ${enFila.attributes.state}, ${enFila.attributes.submittedDate}. Incluye: ${partes.map((x) => Object.keys(x.relationships || {}).filter((k) => x.relationships[k].data).join('+') || '?').join(', ')}`);
+}
 if (!ENVIAR) process.exit();
+
+// Saca de la fila un envío que salió incompleto, para mandarlo de nuevo entero.
+if (process.env.RETIRAR === 'true' && enFila) {
+  if (enFila.attributes.state !== 'WAITING_FOR_REVIEW') throw new Error('Apple ya empezó a revisarla: no se retira.');
+  await api('PATCH', `/v1/reviewSubmissions/${enFila.id}`, { type: 'reviewSubmissions', id: enFila.id, attributes: { canceled: true } });
+  for (let i = 0; i < 24 && current.attributes.appStoreState === 'WAITING_FOR_REVIEW'; i++) {
+    await new Promise((ok) => setTimeout(ok, 5000));
+    current.attributes = (await api('GET', `/v1/appStoreVersions/${current.id}`)).attributes;
+  }
+  console.log(`Retirada: ${current.attributes.appStoreState}`);
+}
 
 const LISTA = ['PREPARE_FOR_SUBMISSION', 'DEVELOPER_REJECTED', 'REJECTED', 'METADATA_REJECTED'];
 if (!LISTA.includes(current.attributes.appStoreState)) throw new Error('La versión no se puede enviar en este estado.');

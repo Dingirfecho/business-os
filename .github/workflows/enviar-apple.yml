@@ -8,6 +8,10 @@ on:
         description: "Enviar de verdad (sin marcar, solo muestra el estado)"
         type: boolean
         default: false
+      retirar:
+        description: "Antes, retirar el envío que está en la fila"
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -29,3 +33,4 @@ jobs:
           ISSUER_ID: ${{ secrets.APPLE_ISSUER_ID }}
           APP_ID: com.fedeandino.kirti
           ENVIAR: ${{ inputs.enviar }}
+          RETIRAR: ${{ inputs.retirar }}
