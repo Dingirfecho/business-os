@@ -67,28 +67,31 @@ if (process.env.RETIRAR === 'true' && enFila) {
   console.log(`Retirada: ${current.attributes.appStoreState}`);
 }
 
-const LISTA = ['PREPARE_FOR_SUBMISSION', 'DEVELOPER_REJECTED', 'REJECTED', 'METADATA_REJECTED'];
+const LISTA = ['PREPARE_FOR_SUBMISSION', 'READY_FOR_REVIEW', 'DEVELOPER_REJECTED', 'REJECTED', 'METADATA_REJECTED'];
 if (!LISTA.includes(current.attributes.appStoreState)) throw new Error('La versión no se puede enviar en este estado.');
 if (!build) throw new Error('Falta el build.');
 if (!adjuntos.length) throw new Error('Falta adjuntar el video en App Review Information, en la web.');
 
-// Tipografías y bibliotecas con licencia libre: contenido de terceros, con derecho a usarlo.
-await api('PATCH', `/v1/apps/${app.id}`, { type: 'apps', id: app.id, attributes: { contentRightsDeclaration: 'USES_THIRD_PARTY_CONTENT' } });
-await api('PATCH', `/v1/appStoreVersions/${current.id}`, { type: 'appStoreVersions', id: current.id, attributes: { copyright: '2026 Federico Andino', releaseType: 'AFTER_APPROVAL' } });
+// READY_FOR_REVIEW: un intento anterior ya cargó las declaraciones y Apple no deja tocarlas.
+if (current.attributes.appStoreState !== 'READY_FOR_REVIEW') {
+  // Tipografías y bibliotecas con licencia libre: contenido de terceros, con derecho a usarlo.
+  await api('PATCH', `/v1/apps/${app.id}`, { type: 'apps', id: app.id, attributes: { contentRightsDeclaration: 'USES_THIRD_PARTY_CONTENT' } });
+  await api('PATCH', `/v1/appStoreVersions/${current.id}`, { type: 'appStoreVersions', id: current.id, attributes: { copyright: '2026 Federico Andino', releaseType: 'AFTER_APPROVAL' } });
 
-// Edad: habla de bienestar (meditación) y el directorio muestra fichas que cargan las personas, revisadas antes.
-const infos = await api('GET', `/v1/apps/${app.id}/appInfos`);
-const info = infos.find((i) => i.attributes.appStoreState !== 'READY_FOR_SALE') || infos[0];
-const age = await api('GET', `/v1/appInfos/${info.id}/ageRatingDeclaration`);
-const SI = ['healthOrWellnessTopics', 'userGeneratedContent'];
-const NO = ['advertising', 'ageAssurance', 'gambling', 'datingAndRelationships', 'sharedLocation', 'socialMedia', 'socialMediaAgeRestricted', 'lootBox', 'messagingAndChat', 'parentalControls', 'unrestrictedWebAccess'];
-const answers = Object.keys(age.attributes).filter((k) => !/kidsAgeBand|gracRating|override|Url|seventeenPlus/i.test(k));
-await api('PATCH', `/v1/ageRatingDeclarations/${age.id}`, { type: 'ageRatingDeclarations', id: age.id, attributes: Object.fromEntries(answers.map((k) => [k, SI.includes(k) ? true : NO.includes(k) ? false : 'NONE'])) });
+  // Edad: habla de bienestar (meditación) y el directorio muestra fichas que cargan las personas, revisadas antes.
+  const infos = await api('GET', `/v1/apps/${app.id}/appInfos`);
+  const info = infos.find((i) => i.attributes.appStoreState !== 'READY_FOR_SALE') || infos[0];
+  const age = await api('GET', `/v1/appInfos/${info.id}/ageRatingDeclaration`);
+  const SI = ['healthOrWellnessTopics', 'userGeneratedContent'];
+  const NO = ['advertising', 'ageAssurance', 'gambling', 'datingAndRelationships', 'sharedLocation', 'socialMedia', 'socialMediaAgeRestricted', 'lootBox', 'messagingAndChat', 'parentalControls', 'unrestrictedWebAccess'];
+  const answers = Object.keys(age.attributes).filter((k) => !/kidsAgeBand|gracRating|override|Url|seventeenPlus/i.test(k));
+  await api('PATCH', `/v1/ageRatingDeclarations/${age.id}`, { type: 'ageRatingDeclarations', id: age.id, attributes: Object.fromEntries(answers.map((k) => [k, SI.includes(k) ? true : NO.includes(k) ? false : 'NONE'])) });
 
-// El contacto se carga en la web, junto con el video. No se muestra: este registro es público.
-const falta = ['contactFirstName', 'contactLastName', 'contactPhone', 'contactEmail'].filter((k) => !review.attributes[k]);
-if (falta.length) throw new Error(`Falta en App Review Information: ${falta.join(', ')}`);
-await api('PATCH', `/v1/appStoreReviewDetails/${review.id}`, { type: 'appStoreReviewDetails', id: review.id, attributes: { demoAccountRequired: false, notes } });
+  // El contacto se carga en la web, junto con el video. No se muestra: este registro es público.
+  const falta = ['contactFirstName', 'contactLastName', 'contactPhone', 'contactEmail'].filter((k) => !review.attributes[k]);
+  if (falta.length) throw new Error(`Falta en App Review Information: ${falta.join(', ')}`);
+  await api('PATCH', `/v1/appStoreReviewDetails/${review.id}`, { type: 'appStoreReviewDetails', id: review.id, attributes: { demoAccountRequired: false, notes } });
+}
 
 const abiertos = await api('GET', `/v1/reviewSubmissions?filter[app]=${app.id}&filter[platform]=IOS&filter[state]=READY_FOR_REVIEW`);
 const envio = abiertos[0] || await api('POST', '/v1/reviewSubmissions', { type: 'reviewSubmissions', attributes: { platform: 'IOS' }, relationships: { app: link('apps', app.id) } });
