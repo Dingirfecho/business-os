@@ -21,10 +21,14 @@ Para mandárselo a alguien, correr después **Link de Android de prueba**: deja 
 
 ## Google Play
 
-Faltan los secrets `GOOGLE_PLAY_STORE`, `ANDROID_KEYSTORE` y `ANDROID_KEYSTORE_PASSWORD`. La clave se crea con **Crear clave de Android**. El primer `.aab` se sube a mano.
+1. Cargar en [Settings, Secrets and variables, Actions](https://github.com/Dingirfecho/business-os/settings/secrets/actions) el secret `ANDROID_KEYSTORE_PASSWORD` (20 caracteres o más) y `GOOGLE_PLAY_STORE` (el mismo JSON que en las otras apps).
+2. Correr **Crear clave de Android**, bajar `clave-android` y pegar el contenido de `ANDROID_KEYSTORE.txt` en el secret `ANDROID_KEYSTORE`. Guardar una copia de la clave.
+3. Crear la app en Play Console: `Meditation OS`, inglés (EE. UU.), aplicación, gratis. Darle permiso sobre esta app a la cuenta de servicio.
+4. Correr **Publicar apps** con `android` y sin *Subir a Google Play*. Bajar `android-aab` y subir el `.aab` a mano en *Prueba interna*.
+5. Correr **Cargar ficha de Google Play**: textos, imágenes y versión de producción en borrador.
 
 ## Antes de mandar a revisión
 
-- Apple y Google necesitan un link de prueba para entrar, porque la app es con invitación. Se crea un profe con `prueba = true` en `os_profes`.
-- La privacidad se declara así: nombre, contenido que escribe la persona e identificador de usuario, para que la app funcione, sin seguimiento.
-- Faltan las capturas y el video en un iPhone.
+- Las respuestas de los formularios están en `store/formularios.md` y las notas para Apple en `store/notas-revision.txt`.
+- El video de un iPhone real se adjunta en App Store Connect, en App Review Information, junto con el contacto.
+- **Enviar a revisión de Apple** sin marcar nada muestra qué falta. Con *enviar* marcado, envía: solo con el sí de Federico.
