@@ -1,7 +1,8 @@
 // Crea en App Store Connect la suscripción mensual de US$ 1,99: grupo, producto, textos, países y precios.
 // Se puede correr otra vez: completa lo que falte y no cambia un precio ya puesto. No envía nada a revisión.
 // Lo corre el workflow "Crear suscripción de Apple", con las claves del repositorio.
-import { createPrivateKey, sign } from 'node:crypto';
+import { createHash, createPrivateKey, sign } from 'node:crypto';
+import { readFileSync } from 'node:fs';
 
 const { P8, KEY_ID, ISSUER_ID, APP_ID } = process.env;
 const PRODUCTO = 'com.fedeandino.kirti.monthly', PRECIO = 1.99;
@@ -77,6 +78,18 @@ let mal = 0;
 const poner = async (p) => { try { await api('POST', '/v1/subscriptionPrices', { type: 'subscriptionPrices', attributes: { startDate: null }, relationships: { subscription: link('subscriptions', sus.id), subscriptionPricePoint: link('subscriptionPricePoints', p.id), territory: link('territories', pais(p)) } }); } catch (e) { mal++; console.log(`::error::${pais(p)}: ${e.message}`); } };
 if (puntos[0] === base) await poner(puntos.shift());
 while (puntos.length) await Promise.all(puntos.splice(0, 4).map(poner));
+// Captura de la pantalla de compra, solo para quien revisa en Apple.
+if (!(await api('GET', `/v1/subscriptions/${sus.id}/appStoreReviewScreenshot`).catch(() => ({}))).data) {
+  const file = readFileSync(new URL('suscripcion.jpg', import.meta.url));
+  const shot = (await api('POST', '/v1/subscriptionAppStoreReviewScreenshots', { type: 'subscriptionAppStoreReviewScreenshots', attributes: { fileName: 'suscripcion.jpg', fileSize: file.length }, relationships: { subscription: link('subscriptions', sus.id) } })).data;
+  for (const o of shot.attributes.uploadOperations) {
+    const r = await fetch(o.url, { method: o.method, headers: Object.fromEntries(o.requestHeaders.map((h) => [h.name, h.value])), body: file.subarray(o.offset, o.offset + o.length) });
+    if (!r.ok) throw new Error(`No se pudo subir la captura: ${r.status}`);
+  }
+  await api('PATCH', `/v1/subscriptionAppStoreReviewScreenshots/${shot.id}`, { type: 'subscriptionAppStoreReviewScreenshots', id: shot.id, attributes: { uploaded: true, sourceFileChecksum: createHash('md5').update(file).digest('hex') } });
+  console.log('Captura de la compra: subida');
+  await new Promise((ok) => setTimeout(ok, 15000));
+}
 const estado = (await api('GET', `/v1/subscriptions/${sus.id}`)).data.attributes.state;
 console.log(`Precios: ${(await todo(`/v1/subscriptions/${sus.id}/prices?limit=200`)).length}. Estado: ${estado}`);
 if (mal) process.exit(1);

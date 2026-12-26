@@ -1,0 +1,31 @@
+# Muestra qué falta para la revisión de Apple. Solo envía si se marca "enviar", con el sí de Federico.
+name: Enviar a revisión de Apple
+
+on:
+  workflow_dispatch:
+    inputs:
+      enviar:
+        description: "Enviar de verdad (sin marcar, solo muestra el estado)"
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency: enviar-apple
+
+jobs:
+  enviar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with: { node-version: 24, package-manager-cache: false }
+      - run: node store/enviar-apple.mjs
+        env:
+          P8: ${{ secrets.APPLE_APP_STORE }}
+          KEY_ID: ${{ secrets.APPLE_KEY_ID }}
+          ISSUER_ID: ${{ secrets.APPLE_ISSUER_ID }}
+          APP_ID: com.fedeandino.kirti
+          ENVIAR: ${{ inputs.enviar }}

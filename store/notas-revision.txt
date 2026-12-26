@@ -1,0 +1,27 @@
+HOW TO SEE THE FREE PLAN AND THE SUBSCRIPTION
+No login or password is needed. On the first screen type the name "App Review", write anything in "What you teach" and tap "Start free". The first ten teachers who join get the full plan as a gift, so they do not see the purchase. Accounts created with the name "App Review" always start on the free plan, so that you can see the purchase: open Me, Your plan, Subscribe.
+
+1. SCREEN RECORDING
+A recording made on a physical iPhone, starting with the launch of the app, is attached in App Review Information.
+
+2. PURPOSE AND AUDIENCE
+Meditation OS helps people who teach meditation, in any tradition, get students for their classes. Teaching is usually not their problem: filling the group is. The app gives them a 30-day program with one short task a day, message templates, 18 written classes, a price calculator, a list of the people they talk to, and an AI assistant that writes messages and classes in the teacher's own tradition. It is for adults who teach.
+
+3. SETUP AND MAIN FEATURES
+- Today: day of the program, task, points and rank.
+- Program: 30 days, classes, messages and guides. In the free plan, items with a lock open the plan screen.
+- Chat: write, or record with the microphone. The recording is turned into text. Every answer has a Report button.
+- People: the contacts the teacher types in. The app does not read the phone's address book. It never sends messages: it only copies the text or opens WhatsApp.
+- Me: plan, course, saved classes, directory, contact, language, account key, and deletion of the account and all its data (Me, Your account).
+
+4. EXTERNAL SERVICES
+Anthropic (Claude) writes the assistant's answers. Google Gemini turns recordings into text. n8n moves the messages and Supabase stores the data. Before starting, the app says this and asks for consent. There are no ads, analytics or tracking.
+
+5. REGIONAL DIFFERENCES
+The app works the same everywhere. Only the language changes: English, Spanish, Portuguese, French, Greek and Hindi.
+
+6. RIGHTS, USER CONTENT AND REGULATED MATERIAL
+Program, classes and texts are our own. The app does not give medical advice and asks people not to enter health information. The directory lists places that sign themselves up; each entry is reviewed by us before it is shown and can be removed.
+
+7. IN-APP PURCHASES
+One auto-renewable subscription, "Full plan", monthly (com.fedeandino.kirti.monthly). It opens the whole program, all classes and messages, and 300 assistant messages a month. The free plan includes the first 7 days, one class, three messages, the guides, the calculator, the directory and 15 assistant messages a month. Restore is on the first screen and in Your plan.

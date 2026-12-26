@@ -120,7 +120,7 @@ for (const [locale, l] of Object.entries(LOCALES)) {
     // Creating a language above may create its version text too, so the list is read again each time.
     const listing = await api('GET', `/v1/appStoreVersions/${current.id}/appStoreVersionLocalizations?limit=50`);
     const words = await put('appStoreVersionLocalizations', listing, locale, { appStoreVersion: link('appStoreVersions', current.id) },
-      { description: t.descripcion, keywords: t.palabras, promotionalText: t.promocional, supportUrl: `${site}/app/`, marketingUrl: site });
+      { description: `${t.descripcion}\n\n${t.apple}`, keywords: t.palabras, promotionalText: t.promocional, supportUrl: `${site}/app/`, marketingUrl: site });
     console.log(`Textos: ${locale}`);
     if (!process.env.SOLO_TEXTOS) await screenshots(words.id, locale, l);
   } catch (e) { failed++; console.log(`::error::${locale}: ${e.message}`); }
