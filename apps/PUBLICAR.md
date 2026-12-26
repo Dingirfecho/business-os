@@ -2,7 +2,7 @@
 
 Todo se hace desde GitHub, con el navegador. No hace falta una Mac. Las dos apps llevan adentro la misma página que está en `app/`.
 
-- Id: `com.fedeandino.kirti`. **No se puede cambiar después del primer envío.**
+- Id: `com.fedeandino.meditationos`. **No se puede cambiar después del primer envío.**
 - La versión está en `apps/app/package.json`; el número de build sube solo.
 - Los textos de la página están en `app/textos.js` y los de las tiendas en `store/textos.json`.
 
@@ -14,7 +14,7 @@ Todo se hace desde GitHub, con el navegador. No hace falta una Mac. Las dos apps
 
 1. Cargar en [Settings, Secrets and variables, Actions](https://github.com/Dingirfecho/business-os/settings/secrets/actions) los secrets `APPLE_APP_STORE`, `APPLE_KEY_ID`, `APPLE_ISSUER_ID` y `APPLE_TEAM_ID`. Son los mismos que en las otras apps, pero GitHub los guarda por repositorio. Nunca van en un chat ni en el repo.
 2. Correr **Cargar ficha de Apple**: registra el id y termina en error avisando que falta crear la app.
-3. Crear la app en App Store Connect (Apps, botón +) con ese id, idioma principal inglés (EE. UU.), nombre `Kirti for Meditation Teachers`.
+3. Crear la app en App Store Connect (Apps, botón +) con ese id, idioma principal inglés (EE. UU.), nombre `Meditation Teacher’s OS`.
 4. Correr **Publicar apps** con `iphone`, y después otra vez **Cargar ficha de Apple** sin capturas.
 
 ## Google Play

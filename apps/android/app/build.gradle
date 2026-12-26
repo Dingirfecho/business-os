@@ -8,10 +8,10 @@ def androidxJunitVersion = rootProject.ext.androidxJunitVersion
 def androidxEspressoCoreVersion = rootProject.ext.androidxEspressoCoreVersion
 
 android {
-    namespace = "com.fedeandino.kirti"
+    namespace = "com.fedeandino.meditationos"
     compileSdk = rootProject.ext.compileSdkVersion
     defaultConfig {
-        applicationId "com.fedeandino.kirti"
+        applicationId "com.fedeandino.meditationos"
         minSdkVersion rootProject.ext.minSdkVersion
         // En GitHub Actions el número de build y la versión llegan por variables de entorno
         versionCode((System.getenv("VERSION_CODE") ?: "1") as Integer)

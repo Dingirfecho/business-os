@@ -1,6 +1,6 @@
 {
-  "appId": "com.fedeandino.kirti",
-  "appName": "Kirti",
+  "appId": "com.fedeandino.meditationos",
+  "appName": "Meditation OS",
   "webDir": "www",
   "ios": {
     "path": "../ios",

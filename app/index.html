@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
-<title>Kirti</title>
+<title>Meditation Teacher’s OS</title>
 <meta name="robots" content="noindex, nofollow">
 <meta name="referrer" content="no-referrer">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'unsafe-inline'; font-src 'self'; img-src 'self' data:; connect-src https://fedeandino.app.n8n.cloud; base-uri 'none'; form-action 'none'">
@@ -198,7 +198,7 @@ function salir(aviso){
 function fecha(f){ const d = new Date(f + 'T12:00:00'); return isNaN(d) ? f : d.toLocaleDateString({ es:'es-AR', en:'en-GB', pt:'pt-BR' }[lengua] || lengua, { day:'numeric', month:'short' }) }
 function textos(){
   lengua = TXT[panel.idioma] ? panel.idioma : 'en'; L = TXT[lengua]; document.documentElement.lang = lengua; guardado.poner('os_idioma', lengua);
-  document.title = $('titulo').textContent = L.titulo; 
+  $('titulo').textContent = L.titulo; 
   $('t').placeholder = L.ph; $('t').setAttribute('aria-label', L.ph); $('enviar').textContent = L.enviar; $('nota').textContent = L.nota;
   abrirPanel($('panel').classList.contains('abierto')); pintarPanel();
 }

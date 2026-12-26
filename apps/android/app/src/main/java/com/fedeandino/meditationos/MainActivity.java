@@ -1,4 +1,4 @@
-package com.fedeandino.kirti;
+package com.fedeandino.meditationos;
 
 import android.os.Bundle;
 import androidx.activity.EdgeToEdge;

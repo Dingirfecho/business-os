@@ -36,7 +36,7 @@ const link = (type, id) => ({ data: { type, id } });
 // El identificador se puede registrar desde aquí; la app la tiene que crear una persona en la web de Apple.
 const ids = await api('GET', `/v1/bundleIds?filter[identifier]=${APP_ID}&limit=200`);
 if (!ids.some((i) => i.attributes.identifier === APP_ID)) {
-  await api('POST', '/v1/bundleIds', { type: 'bundleIds', attributes: { identifier: APP_ID, name: 'Kirti', platform: 'IOS' } });
+  await api('POST', '/v1/bundleIds', { type: 'bundleIds', attributes: { identifier: APP_ID, name: 'Meditation OS', platform: 'IOS' } });
   console.log(`Identificador registrado: ${APP_ID}`);
 }
 const [app] = await api('GET', `/v1/apps?filter[bundleId]=${APP_ID}`);

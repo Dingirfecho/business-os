@@ -28,4 +28,4 @@ jobs:
           KEY_ID: ${{ secrets.APPLE_KEY_ID }}
           ISSUER_ID: ${{ secrets.APPLE_ISSUER_ID }}
           SOLO_TEXTOS: ${{ inputs.capturas == false && '1' || '' }}
-          APP_ID: com.fedeandino.kirti
+          APP_ID: com.fedeandino.meditationos

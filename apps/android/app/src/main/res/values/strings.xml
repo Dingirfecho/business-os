@@ -1,7 +1,7 @@
 <?xml version='1.0' encoding='utf-8'?>
 <resources>
-    <string name="app_name">Kirti</string>
-    <string name="title_activity_main">Kirti</string>
-    <string name="package_name">com.fedeandino.kirti</string>
-    <string name="custom_url_scheme">com.fedeandino.kirti</string>
+    <string name="app_name">Meditation OS</string>
+    <string name="title_activity_main">Meditation OS</string>
+    <string name="package_name">com.fedeandino.meditationos</string>
+    <string name="custom_url_scheme">com.fedeandino.meditationos</string>
 </resources>
