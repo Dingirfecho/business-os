@@ -2,7 +2,7 @@
 
 Todo se hace desde GitHub, con el navegador. No hace falta una Mac. Las dos apps llevan adentro la misma página que está en `app/`.
 
-- Id en iPhone: `com.fedeandino.kirti` (la ficha se creó con un nombre anterior; nadie lo ve). Id en Android: `com.fedeandino.meditationos`. **No se pueden cambiar después del primer envío.**
+- Id en iPhone: `com.fedeandino.kirti` (la ficha se creó con un nombre anterior; nadie lo ve). Id en Android: `fit.meditationos.app`. **No se pueden cambiar después del primer envío.**
 - La versión está en `apps/app/package.json`; el número de build sube solo.
 - Los textos de la página están en `app/textos.js` y los de las tiendas en `store/textos.json`.
 

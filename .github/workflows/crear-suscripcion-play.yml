@@ -20,7 +20,7 @@ jobs:
       - name: Crear
         env:
           PLAY: ${{ secrets.GOOGLE_PLAY_STORE }}
-          APP_ID: com.fedeandino.meditationos
+          APP_ID: fit.meditationos.app
         run: |
           [ -n "$PLAY" ] || { echo "::error::Falta el secret GOOGLE_PLAY_STORE"; exit 1; }
           node store/crear-suscripcion-play.mjs

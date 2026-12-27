@@ -1,5 +1,5 @@
 // Pregunta a Google Play si una compra es real y hasta cuándo vale.
-const APP = 'com.fedeandino.meditationos', PRODUCTO = 'com.fedeandino.meditationos.monthly';
+const APP = 'fit.meditationos.app', PRODUCTO = 'com.fedeandino.meditationos.monthly';
 const API = `https://androidpublisher.googleapis.com/androidpublisher/v3/applications/${APP}/purchases`;
 const b64 = (x: Uint8Array | string) => btoa(typeof x === 'string' ? x : String.fromCharCode(...x)).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
 let permiso = { token: '', hasta: 0 };

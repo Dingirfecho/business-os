@@ -38,7 +38,7 @@ concurrency:
   cancel-in-progress: false
 
 env:
-  APP_ID: com.fedeandino.meditationos
+  APP_ID: fit.meditationos.app
 
 jobs:
   iphone:

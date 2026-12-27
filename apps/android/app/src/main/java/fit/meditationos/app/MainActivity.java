@@ -1,4 +1,4 @@
-package com.fedeandino.meditationos;
+package fit.meditationos.app;
 
 import android.os.Bundle;
 import androidx.activity.EdgeToEdge;
